@@ -24,3 +24,10 @@ class AccountInDBBase(AccountBase):
 
 class Account(AccountInDBBase):
     pass
+
+
+class AccountBalance(BaseModel):
+    account_id: int
+    balance: float
+    currency: str
+    cached: bool = False

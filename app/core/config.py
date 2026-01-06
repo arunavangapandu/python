@@ -15,6 +15,11 @@ class Settings(BaseSettings):
     # DATABASE
     DATABASE_URL: str
 
+    # REDIS
+    REDIS_URL: str = "redis://localhost:6379/0"
+    REDIS_BALANCE_TTL_SECONDS: int = 30
+    IDEMPOTENCY_TTL_SECONDS: int = 60 * 60 * 24
+
     # CORS
     BACKEND_CORS_ORIGINS: List[AnyHttpUrl] = []
 
