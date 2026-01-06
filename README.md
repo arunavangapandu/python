@@ -7,6 +7,7 @@ Production-ready Banking API built with FastAPI, Async SQLAlchemy, and PostgreSQ
 - **Authentication**: JWT based OAuth2 password flow.
 - **Users**: User registration and management.
 - **Accounts**: Create and list bank accounts.
+- **Redis**: Balance caching + transaction idempotency (via `Idempotency-Key` header).
 - **Transactions**: Deposit, Withdraw, and Transfer money between accounts (atomically).
 - **Async**: Fully async database operations using `asyncpg`.
 - **Validation**: Pydantic models for request/response validation.
@@ -20,17 +21,19 @@ Production-ready Banking API built with FastAPI, Async SQLAlchemy, and PostgreSQ
 pip install -r requirements.txt
 ```
 
-2. **Database Setup**
+2. **Database + Redis Setup**
 
 Ensure you have a PostgreSQL database running.
+Ensure you have a Redis instance running.
 
 Copy the example environment file:
 ```bash
 cp example.env .env
 ```
 
-Update `DATABASE_URL` and `SECRET_KEY` in `.env`.
+Update `DATABASE_URL`, `SECRET_KEY`, and `REDIS_URL` in `.env`.
 Default DB URL is: `postgresql+asyncpg://postgres:postgres@localhost:5432/banking_db`
+Default Redis URL is: `redis://localhost:6379/0`
 
 3. **Run Migrations**
 
@@ -63,9 +66,13 @@ Once running, visit:
 ### Accounts
 - `POST /api/v1/accounts/`: Create a new account.
 - `GET /api/v1/accounts/`: List your accounts.
+- `GET /api/v1/accounts/{account_id}/balance`: Get account balance (cached).
 
 ### Transactions
 - `POST /api/v1/transactions/deposit`: Deposit money.
 - `POST /api/v1/transactions/withdraw`: Withdraw money.
 - `POST /api/v1/transactions/transfer`: Transfer money to another account.
 - `GET /api/v1/transactions/`: List transactions.
+
+#### Idempotency
+For `deposit`, `withdraw`, and `transfer`, you can pass an `Idempotency-Key` header to safely retry requests without creating duplicate transactions.
